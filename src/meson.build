@@ -90,7 +90,7 @@ main_link_args = [
     '-sINITIAL_MEMORY=256MB',
     '-sSTACK_SIZE=256KB',
     '-sALLOW_MEMORY_GROWTH',
-    '-sGROWABLE_ARRAYBUFFERS',
+    '-sGROWABLE_ARRAYBUFFERS=2',
     '-sALLOW_TABLE_GROWTH',
     '-sTEXTDECODER=2',
     '-sASSERTIONS=@0@'.format(get_option('debug') ? '2' : '0'),

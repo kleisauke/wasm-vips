@@ -16,13 +16,13 @@
   "author": "Kleis Auke Wolthuizen",
   "type": "module",
   "scripts": {
-    "test": "mocha -s 5000 -t 120000 *.js -r node-helper.js"
+    "test": "node --experimental-wasm-rab-integration node_modules/mocha/bin/mocha -s 5000 -t 120000 *.js -r node-helper.js"
   },
   "devDependencies": {
     "chai": "^6.3.0",
     "mocha": "^12.0.3"
   },
   "engines": {
-    "node": "^22.22.3 || >=24.15.0"
+    "node": ">=24.15.0"
   }
 }

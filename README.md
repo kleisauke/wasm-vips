@@ -16,25 +16,26 @@ https://github.com/kleisauke/wasm-vips/issues/1).
 
 ## Engine support
 
-An engine that supports [WebAssembly Exception Handling with exnref](
-https://caniuse.com/wf-wasm-exnref-exceptions). This is present on most
-major browser engines and is part of [Baseline 2025](
-https://web.dev/baseline/2025).
+An engine that supports the [`WebAssembly.Memory.toResizableBuffer() API`](
+https://caniuse.com/mdn-webassembly_api_memory_toresizablebuffer). This API
+is part of [Interop 2025](https://web.dev/blog/interop-2025#webassembly_wasm)
+and has only very recently become available on most major browser engines.
 
-For V8-based engines, at least version 13.7 is required. This corresponds
-to Chrome 137, Node.js 25.0.0[^1] and Deno 2.3.2.
+For V8-based engines, at least version 14.4 is required. This corresponds
+to Chrome 144, Node.js 26.0.0 and Deno 2.6.7. The feature was previously
+available behind the `--experimental-wasm-rab-integration` flag in V8 13.6,
+as shipped in [Node.js 24](https://github.com/nodejs/node/pull/58070) and
+[Deno 2.3.2](https://github.com/denoland/deno/pull/29166).
 
 For SpiderMonkey-based engines, the JavaScript engine used in Mozilla Firefox
-and whose version numbers are aligned, at least version 131 is required.
+and whose version numbers are aligned, at least version 145 is required.
 
 For JavaScriptCore-based engines, the built-in JavaScript engine for WebKit,
-at least version 621.1.2 is required. This corresponds to Safari 18.4.
+at least version 623.1.7 is required. This corresponds to Safari 26.2.
 
 | ![Chrome](https://github.com/alrra/browser-logos/raw/main/src/chrome/chrome_32x32.png)<br>Chrome | ![Firefox](https://github.com/alrra/browser-logos/raw/main/src/firefox/firefox_32x32.png)<br>Firefox | ![Safari](https://github.com/alrra/browser-logos/raw/main/src/safari/safari_32x32.png)<br>Safari | ![Edge](https://github.com/alrra/browser-logos/raw/main/src/edge/edge_32x32.png)<br>Edge | ![Node.js](https://github.com/alrra/browser-logos/raw/main/src/node.js/node.js_32x32.png)<br>Node.js | ![Deno](https://github.com/alrra/browser-logos/raw/main/src/deno/deno_32x32.png)<br>Deno |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| :heavy_check_mark:<br>[137+](https://issues.chromium.org/issues/42204334) | :heavy_check_mark:<br>[131+](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/131#webassembly) | :heavy_check_mark:<br>[18.4+](https://webkit.org/blog/16574/webkit-features-in-safari-18-4/#webassembly) | :heavy_check_mark:<br>[137+](https://issues.chromium.org/issues/42204334) | :heavy_check_mark:<br>[^22.22.3](https://github.com/nodejs/node/pull/62783)<br>[^24.15.0](https://github.com/nodejs/node/pull/62567)<br>[25.0.0+](https://github.com/nodejs/node/pull/58064) | :heavy_check_mark:<br>[2.3.2+](https://github.com/denoland/deno/pull/29166) |
-
-[^1]: First introduced in Node.js 25.0.0, support was later backported to Node.js 24.x and 22.x.
+| :heavy_check_mark:<br>[version 144+](https://github.com/v8/v8/commit/544e1c01b080671b3cb2212ed4d112c3dcf89eb5) | :heavy_check_mark:<br>[version 145+](https://github.com/mozilla-firefox/firefox/commit/eeffcce0310b31a398d56467e21686c2b14562cc) | :heavy_check_mark:<br>[version 26.2+](https://webkit.org/blog/17640/webkit-features-for-safari-26-2/#webassembly) | :heavy_check_mark:<br>[version 144+](https://github.com/v8/v8/commit/544e1c01b080671b3cb2212ed4d112c3dcf89eb5) | :heavy_check_mark:<br>[version 26.0+](https://github.com/nodejs/node/pull/61898) | :heavy_check_mark:<br>[version 2.6.7+](https://github.com/denoland/deno/pull/31873) |
 
 ## Installation
 

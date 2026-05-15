@@ -435,8 +435,8 @@ describe('foreign', () => {
 
       const im = vips.Image.uhdrload(Helpers.uhdrFile);
       const data = im.uhdrsaveBuffer();
-      const imHdr2 = vips.Image.uhdrloadBuffer(data).uhdr2scRGB();
-      const imHdr = vips.Image.uhdrload(Helpers.uhdrFile).uhdr2scRGB();
+      const imHdr2 = vips.Image.uhdrloadBuffer(data).UHDR2scRGB();
+      const imHdr = vips.Image.uhdrload(Helpers.uhdrFile).UHDR2scRGB();
 
       expect(imHdr2.subtract(imHdr).abs().avg()).to.be.below(0.02);
     });
@@ -447,9 +447,9 @@ describe('foreign', () => {
         return this.skip();
       }
 
-      const im = vips.Image.uhdrload(Helpers.uhdrFile).uhdr2scRGB();
+      const im = vips.Image.uhdrload(Helpers.uhdrFile).UHDR2scRGB();
       const data = im.uhdrsaveBuffer();
-      const im2 = vips.Image.uhdrloadBuffer(data).uhdr2scRGB();
+      const im2 = vips.Image.uhdrloadBuffer(data).UHDR2scRGB();
 
       expect(im2.subtract(im).abs().avg()).to.be.below(0.05);
     });
@@ -783,7 +783,13 @@ describe('foreign', () => {
     rgba.writeToFile(filename, { premultiply: true });
     let a = vips.Image.newFromFile(filename);
     a.setDeleteOnClose(true);
-    let b = rgba.premultiply().cast('uchar').unpremultiply().cast('uchar');
+    let b = rgba
+      .premultiply()
+      .rint()
+      .cast('uchar')
+      .unpremultiply()
+      .rint()
+      .cast('uchar');
     expect(a.equal(b).min()).to.equal(255);
 
     a = vips.Image.newFromBuffer(buf, { page: 2 });
@@ -1094,13 +1100,16 @@ describe('foreign', () => {
 
     fileLoader('svgload', Helpers.svgGzFile, svgValid);
 
+    // this SVG file has pixel dimensions in the header, so DPI should not
+    // affect render size
     let im = vips.Image.newFromFile(Helpers.svgzFile);
-    let x = vips.Image.newFromFile(Helpers.svgzFile, { scale: 2 });
-    expect(Math.abs(im.width * 2 - x.width)).to.be.below(2);
-    expect(Math.abs(im.height * 2 - x.height)).to.be.below(2);
+    let x = vips.Image.newFromFile(Helpers.svgzFile, { dpi: 144 });
+    expect(im.width).to.equal(x.width);
+    expect(im.height).to.equal(x.height);
 
+    // but scale= should
     im = vips.Image.newFromFile(Helpers.svgzFile);
-    x = vips.Image.newFromFile(Helpers.svgzFile, { dpi: 144 });
+    x = vips.Image.newFromFile(Helpers.svgzFile, { scale: 2 });
     expect(Math.abs(im.width * 2 - x.width)).to.be.below(2);
     expect(Math.abs(im.height * 2 - x.height)).to.be.below(2);
 

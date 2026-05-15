@@ -1075,9 +1075,15 @@ declare namespace Vips {
 
         /**
          * Find image projections.
+         * @param options Optional options.
          * @return Sums of columns/rows.
          */
-        project(): {
+        project(options?: {
+            /**
+             * Combine values with this.
+             */
+            combine?: Combine | Enum
+        }): {
             /**
              * Sums of columns.
              */
@@ -1568,8 +1574,6 @@ declare namespace Vips {
      *
      * The Cairo docs have [a nice explanation of all the blend
      * modes](https://www.cairographics.org/operators).
-     *
-     * The non-separable modes are not implemented.
      */
     enum BlendMode {
         /**
@@ -1671,7 +1675,23 @@ declare namespace Vips {
         /**
          * Somewhat like DIFFERENCE, but lower-contrast
          */
-        exclusion = 24 // 'exclusion'
+        exclusion = 24, // 'exclusion'
+        /**
+         * Hue of the second, saturation and luminosity of the first
+         */
+        hue = 25, // 'hue'
+        /**
+         * Saturation of the second, hue and luminosity of the first
+         */
+        saturation = 26, // 'saturation'
+        /**
+         * Hue and saturation of the second, luminosity of the first
+         */
+        colour = 27, // 'colour'
+        /**
+         * Luminosity of the second, hue and saturation of the first
+         */
+        luminosity = 28 // 'luminosity'
     }
 
     /**
@@ -1844,11 +1864,11 @@ declare namespace Vips {
          */
         eor = 2, // 'eor'
         /**
-         * `>>`
+         * `<<`
          */
         lshift = 3, // 'lshift'
         /**
-         * `<<`
+         * `>>`
          */
         rshift = 4 // 'rshift'
     }
@@ -2218,7 +2238,11 @@ declare namespace Vips {
         /**
          * Everything is interesting
          */
-        all = 6 // 'all'
+        all = 6, // 'all'
+        /**
+         * Use the specified point of interest
+         */
+        specific = 7 // 'specific'
     }
 
     /**
@@ -2727,9 +2751,91 @@ declare namespace Vips {
     }
 
     /**
+     * The set of supported CICP primaries. See [method@Image.CICP2scRGB].
+     */
+    enum CICPColourPrimaries {
+        bt709 = 1, // 'bt709'
+        unspecified = 2, // 'unspecified'
+        bt470m = 4, // 'bt470m'
+        bt470bg = 5, // 'bt470bg'
+        bt601 = 6, // 'bt601'
+        smpte240 = 7, // 'smpte240'
+        generic_film = 8, // 'generic-film'
+        bt2020 = 9, // 'bt2020'
+        smpte428 = 10, // 'smpte428'
+        /**
+         * Also knows as dci-p3
+         */
+        dci_p3 = 11, // 'dci-p3'
+        /**
+         * Also known as display-p3
+         */
+        display_p3 = 12, // 'display-p3'
+        ebu3213 = 22 // 'ebu3213'
+    }
+
+    /**
+     * The set of supported CICP transfer functions. See [method@Image.CICP2scRGB].
+     */
+    enum CICPTransferCharacteristics {
+        bt709 = 1, // 'bt709'
+        unspecified = 2, // 'unspecified'
+        /**
+         * Gamma 2.2
+         */
+        bt470m = 4, // 'bt470m'
+        /**
+         * Gamma 2.8
+         */
+        bt470bg = 5, // 'bt470bg'
+        bt601 = 6, // 'bt601'
+        smpte240 = 7, // 'smpte240'
+        linear = 8, // 'linear'
+        log_100 = 9, // 'log-100'
+        log_100_sqrt10 = 10, // 'log-100-sqrt10'
+        iec61966 = 11, // 'iec61966'
+        bt1361 = 12, // 'bt1361'
+        srgb = 13, // 'srgb'
+        bt2020_10bit = 14, // 'bt2020-10bit'
+        bt2020_12bit = 15, // 'bt2020-12bit'
+        /**
+         * Also known as ITU-R BT.2100 PQ
+         */
+        pq = 16, // 'pq'
+        smpte428 = 17, // 'smpte428'
+        /**
+         * Also known as ITU-R BT.2100 HLG
+         */
+        hlg = 18 // 'hlg'
+    }
+
+    /**
+     * The CICP matrix coefficients. Only the identity matrix is supported.
+     */
+    enum CICPMatrixCoefficients {
+        /**
+         * Identity
+         */
+        rgb = 0, // 'rgb'
+        bt709 = 1, // 'bt709'
+        unspecified = 2, // 'unspecified'
+        fcc = 4, // 'fcc'
+        bt470bg = 5, // 'bt470bg'
+        bt601 = 6, // 'bt601'
+        smpte240 = 7, // 'smpte240'
+        ycgco = 8, // 'ycgco'
+        bt2020_ncl = 9, // 'bt2020-ncl'
+        bt2020_cl = 10, // 'bt2020-cl'
+        smpte2085 = 11, // 'smpte2085'
+        chroma_ncl = 12, // 'chroma-ncl'
+        chroma_cl = 13, // 'chroma-cl'
+        ictcp = 14 // 'ictcp'
+    }
+
+    /**
      * Pick a Profile Connection Space for [method@Image.icc_import] and
-     * [method@Image.icc_export]. LAB is usually best, XYZ can be more convenient in some
-     * cases.
+     * [method@Image.icc_export]. LAB is usually best, XYZ can be more
+     * convenient in some cases.
      */
     enum PCS {
         /**
@@ -3980,6 +4086,14 @@ declare namespace Vips {
          */
         static pngload(filename: string, options?: {
             /**
+             * First page to load.
+             */
+            page?: number
+            /**
+             * Number of pages to load, -1 for all.
+             */
+            n?: number
+            /**
              * Remove all denial of service limits.
              */
             unlimited?: boolean
@@ -4013,6 +4127,14 @@ declare namespace Vips {
          */
         static pngloadBuffer(buffer: Blob, options?: {
             /**
+             * First page to load.
+             */
+            page?: number
+            /**
+             * Number of pages to load, -1 for all.
+             */
+            n?: number
+            /**
              * Remove all denial of service limits.
              */
             unlimited?: boolean
@@ -4041,6 +4163,14 @@ declare namespace Vips {
          * @return Output image.
          */
         static pngloadSource(source: Source, options?: {
+            /**
+             * First page to load.
+             */
+            page?: number
+            /**
+             * Number of pages to load, -1 for all.
+             */
+            n?: number
             /**
              * Remove all denial of service limits.
              */
@@ -4148,6 +4278,85 @@ declare namespace Vips {
          * @return Loaded profile.
          */
         static profileLoad(name: string): Uint8Array;
+
+        /**
+         * Load qoi from file.
+         * @param filename Filename to load from.
+         * @param options Optional options.
+         * @return Output image.
+         */
+        static qoiload(filename: string, options?: {
+            /**
+             * Force open via memory.
+             */
+            memory?: boolean
+            /**
+             * Required access pattern for this file.
+             */
+            access?: Access | Enum
+            /**
+             * Error level to fail on.
+             */
+            fail_on?: FailOn | Enum
+            /**
+             * Don't use a cached result for this operation.
+             */
+            revalidate?: boolean
+            /**
+             * Flags for this file (output).
+             */
+            flags?: number | undefined
+        }): Image;
+
+        /**
+         * Load qoi from buffer.
+         * @param buffer Buffer to load from.
+         * @param options Optional options.
+         * @return Output image.
+         */
+        static qoiloadBuffer(buffer: Blob, options?: {
+            /**
+             * Force open via memory.
+             */
+            memory?: boolean
+            /**
+             * Required access pattern for this file.
+             */
+            access?: Access | Enum
+            /**
+             * Error level to fail on.
+             */
+            fail_on?: FailOn | Enum
+            /**
+             * Flags for this file (output).
+             */
+            flags?: number | undefined
+        }): Image;
+
+        /**
+         * Load qoi from source.
+         * @param source Source to load from.
+         * @param options Optional options.
+         * @return Output image.
+         */
+        static qoiloadSource(source: Source, options?: {
+            /**
+             * Force open via memory.
+             */
+            memory?: boolean
+            /**
+             * Required access pattern for this file.
+             */
+            access?: Access | Enum
+            /**
+             * Error level to fail on.
+             */
+            fail_on?: FailOn | Enum
+            /**
+             * Flags for this file (output).
+             */
+            flags?: number | undefined
+        }): Image;
 
         /**
          * Load a radiance image from a file.
@@ -4486,6 +4695,14 @@ declare namespace Vips {
              */
             crop?: Interesting | Enum
             /**
+             * Horizontal position of the specific point of interest for cropping.
+             */
+            interesting_x?: number
+            /**
+             * Vertical position of the specific point of interest for cropping.
+             */
+            interesting_y?: number
+            /**
              * Reduce in linear light.
              */
             linear?: boolean
@@ -4536,6 +4753,14 @@ declare namespace Vips {
              */
             crop?: Interesting | Enum
             /**
+             * Horizontal position of the specific point of interest for cropping.
+             */
+            interesting_x?: number
+            /**
+             * Vertical position of the specific point of interest for cropping.
+             */
+            interesting_y?: number
+            /**
              * Reduce in linear light.
              */
             linear?: boolean
@@ -4585,6 +4810,14 @@ declare namespace Vips {
              * Reduce to fill target rectangle, then crop.
              */
             crop?: Interesting | Enum
+            /**
+             * Horizontal position of the specific point of interest for cropping.
+             */
+            interesting_x?: number
+            /**
+             * Vertical position of the specific point of interest for cropping.
+             */
+            interesting_y?: number
             /**
              * Reduce in linear light.
              */
@@ -5109,6 +5342,26 @@ declare namespace Vips {
         }): Image;
 
         /**
+         * Transform cicp to scrgb.
+         * @param options Optional options.
+         * @return Output image.
+         */
+        CICP2scRGB(options?: {
+            /**
+             * Cicp colour primaries (h.273 table 2).
+             */
+            colour_primaries?: CICPColourPrimaries | Enum
+            /**
+             * Cicp transfer characteristics (h.273 table 3).
+             */
+            transfer_characteristics?: CICPTransferCharacteristics | Enum
+            /**
+             * Cicp matrix coefficients (h.273 table 4).
+             */
+            matrix_coefficients?: CICPMatrixCoefficients | Enum
+        }): Image;
+
+        /**
          * Transform lch to cmc.
          * @return Output image.
          */
@@ -5215,6 +5468,12 @@ declare namespace Vips {
          * @return Output image.
          */
         Oklch2Oklab(): Image;
+
+        /**
+         * Transform uhdr to scrgb.
+         * @return Output image.
+         */
+        UHDR2scRGB(): Image;
 
         /**
          * Transform xyz to cmyk.
@@ -5865,8 +6124,18 @@ declare namespace Vips {
          * @param y1 Start of draw_line.
          * @param x2 End of draw_line.
          * @param y2 End of draw_line.
+         * @param options Optional options.
          */
-        drawLine(ink: ArrayConstant, x1: number, y1: number, x2: number, y2: number): void;
+        drawLine(ink: ArrayConstant, x1: number, y1: number, x2: number, y2: number, options?: {
+            /**
+             * Custom point draw function.
+             */
+            draw_point?: number
+            /**
+             * Client data for the point draw function.
+             */
+            client?: number
+        }): void;
 
         /**
          * Draw a mask on an image.
@@ -6300,6 +6569,10 @@ declare namespace Vips {
              */
             tune?: string
             /**
+             * Encoder-specific options.
+             */
+            options?: string
+            /**
              * Which metadata to retain.
              */
             keep?: ForeignKeep | Flag
@@ -6356,6 +6629,10 @@ declare namespace Vips {
              */
             tune?: string
             /**
+             * Encoder-specific options.
+             */
+            options?: string
+            /**
              * Which metadata to retain.
              */
             keep?: ForeignKeep | Flag
@@ -6411,6 +6688,10 @@ declare namespace Vips {
              * Tuning parameters.
              */
             tune?: string
+            /**
+             * Encoder-specific options.
+             */
+            options?: string
             /**
              * Which metadata to retain.
              */
@@ -7001,6 +7282,14 @@ declare namespace Vips {
              */
             bitdepth?: number
             /**
+             * Enable progressive (interlaced) encoding.
+             */
+            interlace?: boolean
+            /**
+             * Enable progressive encoding.
+             */
+            progressive?: boolean
+            /**
              * Which metadata to retain.
              */
             keep?: ForeignKeep | Flag
@@ -7049,6 +7338,14 @@ declare namespace Vips {
              */
             bitdepth?: number
             /**
+             * Enable progressive (interlaced) encoding.
+             */
+            interlace?: boolean
+            /**
+             * Enable progressive encoding.
+             */
+            progressive?: boolean
+            /**
              * Which metadata to retain.
              */
             keep?: ForeignKeep | Flag
@@ -7096,6 +7393,14 @@ declare namespace Vips {
              * Bit depth.
              */
             bitdepth?: number
+            /**
+             * Enable progressive (interlaced) encoding.
+             */
+            interlace?: boolean
+            /**
+             * Enable progressive encoding.
+             */
+            progressive?: boolean
             /**
              * Which metadata to retain.
              */
@@ -7581,6 +7886,19 @@ declare namespace Vips {
         percent(percent: number): number;
 
         /**
+         * Find threshold for percent of pixels by bt.709 luminance.
+         * @param percent Percentile (0-100) of luminance to return.
+         * @param options Optional options.
+         * @return Luminance value at the requested percentile in input unit.
+         */
+        percentLum(percent: number, options?: {
+            /**
+             * Histogram upper bound in input unit; values above clamp to the top bin.
+             */
+            max?: number
+        }): number;
+
+        /**
          * Calculate phase correlation.
          * @param in2 Second input image.
          * @return Output image.
@@ -7837,6 +8155,10 @@ declare namespace Vips {
              * Maximum value of alpha channel.
              */
             max_alpha?: number
+            /**
+             * Output should be uchar.
+             */
+            uchar?: boolean
         }): Image;
 
         /**
@@ -7844,6 +8166,78 @@ declare namespace Vips {
          * @return Output image.
          */
         prewitt(): Image;
+
+        /**
+         * Save image to file as qoi.
+         * @param filename Filename to save to.
+         * @param options Optional options.
+         */
+        qoisave(filename: string, options?: {
+            /**
+             * Which metadata to retain.
+             */
+            keep?: ForeignKeep | Flag
+            /**
+             * Background value.
+             */
+            background?: ArrayConstant
+            /**
+             * Set page height for multipage save.
+             */
+            page_height?: number
+            /**
+             * Filename of icc profile to embed.
+             */
+            profile?: string
+        }): void;
+
+        /**
+         * Save image to buffer as qoi.
+         * @param options Optional options.
+         * @return Buffer to save to.
+         */
+        qoisaveBuffer(options?: {
+            /**
+             * Which metadata to retain.
+             */
+            keep?: ForeignKeep | Flag
+            /**
+             * Background value.
+             */
+            background?: ArrayConstant
+            /**
+             * Set page height for multipage save.
+             */
+            page_height?: number
+            /**
+             * Filename of icc profile to embed.
+             */
+            profile?: string
+        }): Uint8Array;
+
+        /**
+         * Save image to target as qoi.
+         * @param target Target to save to.
+         * @param options Optional options.
+         */
+        qoisaveTarget(target: Target, options?: {
+            /**
+             * Which metadata to retain.
+             */
+            keep?: ForeignKeep | Flag
+            /**
+             * Background value.
+             */
+            background?: ArrayConstant
+            /**
+             * Set page height for multipage save.
+             */
+            page_height?: number
+            /**
+             * Filename of icc profile to embed.
+             */
+            profile?: string
+        }): void;
 
         /**
          * Resample an image with a quadratic transform.
@@ -8212,6 +8606,30 @@ declare namespace Vips {
         }): Image;
 
         /**
+         * Transform scrgb to cicp.
+         * @param options Optional options.
+         * @return Output image.
+         */
+        scRGB2CICP(options?: {
+            /**
+             * Cicp colour primaries (h.273 table 2).
+             */
+            colour_primaries?: CICPColourPrimaries | Enum
+            /**
+             * Cicp transfer characteristics (h.273 table 3).
+             */
+            transfer_characteristics?: CICPTransferCharacteristics | Enum
+            /**
+             * Cicp matrix coefficients (h.273 table 4).
+             */
+            matrix_coefficients?: CICPMatrixCoefficients | Enum
+            /**
+             * Output device space depth in bits.
+             */
+            depth?: number
+        }): Image;
+
+        /**
          * Transform scrgb to xyz.
          * @return Output image.
          */
@@ -8394,6 +8812,14 @@ declare namespace Vips {
              */
             interesting?: Interesting | Enum
             /**
+             * Horizontal position of the specific point of interest.
+             */
+            interesting_x?: number
+            /**
+             * Vertical position of the specific point of interest.
+             */
+            interesting_y?: number
+            /**
              * Input image already has premultiplied alpha.
              */
             premultiplied?: boolean
@@ -8502,6 +8928,14 @@ declare namespace Vips {
              * Reduce to fill target rectangle, then crop.
              */
             crop?: Interesting | Enum
+            /**
+             * Horizontal position of the specific point of interest for cropping.
+             */
+            interesting_x?: number
+            /**
+             * Vertical position of the specific point of interest for cropping.
+             */
+            interesting_y?: number
             /**
              * Reduce in linear light.
              */
@@ -8881,12 +9315,6 @@ declare namespace Vips {
         }): Image;
 
         /**
-         * Transform uhdr to scrgb.
-         * @return Output image.
-         */
-        uhdr2scRGB(): Image;
-
-        /**
          * Save image in ultrahdr format.
          * @param filename Filename to save to.
          * @param options Optional options.
@@ -8900,6 +9328,46 @@ declare namespace Vips {
              * The scale factor of base image to gainmap image.
              */
             gainmap_scale_factor?: number
+            /**
+             * Target display peak brightness in nits.
+             */
+            peak_brightness?: number
+            /**
+             * Maximum content boost for the gainmap.
+             */
+            max_content_boost?: number
+            /**
+             * Compute optimal huffman coding tables.
+             */
+            optimize_coding?: boolean
+            /**
+             * Generate an interlaced (progressive) jpeg.
+             */
+            interlace?: boolean
+            /**
+             * Select chroma subsample operation mode.
+             */
+            subsample_mode?: ForeignSubsample | Enum
+            /**
+             * Apply trellis quantisation to each 8x8 block.
+             */
+            trellis_quant?: boolean
+            /**
+             * Apply overshooting to samples with extreme values.
+             */
+            overshoot_deringing?: boolean
+            /**
+             * Split spectrum of dct coefficients into separate scans.
+             */
+            optimize_scans?: boolean
+            /**
+             * Use predefined quantization table with given index.
+             */
+            quant_table?: number
+            /**
+             * Add restart markers every specified number of mcu.
+             */
+            restart_interval?: number
             /**
              * Which metadata to retain.
              */
@@ -8933,6 +9401,46 @@ declare namespace Vips {
              */
             gainmap_scale_factor?: number
             /**
+             * Target display peak brightness in nits.
+             */
+            peak_brightness?: number
+            /**
+             * Maximum content boost for the gainmap.
+             */
+            max_content_boost?: number
+            /**
+             * Compute optimal huffman coding tables.
+             */
+            optimize_coding?: boolean
+            /**
+             * Generate an interlaced (progressive) jpeg.
+             */
+            interlace?: boolean
+            /**
+             * Select chroma subsample operation mode.
+             */
+            subsample_mode?: ForeignSubsample | Enum
+            /**
+             * Apply trellis quantisation to each 8x8 block.
+             */
+            trellis_quant?: boolean
+            /**
+             * Apply overshooting to samples with extreme values.
+             */
+            overshoot_deringing?: boolean
+            /**
+             * Split spectrum of dct coefficients into separate scans.
+             */
+            optimize_scans?: boolean
+            /**
+             * Use predefined quantization table with given index.
+             */
+            quant_table?: number
+            /**
+             * Add restart markers every specified number of mcu.
+             */
+            restart_interval?: number
+            /**
              * Which metadata to retain.
              */
             keep?: ForeignKeep | Flag
@@ -8965,6 +9473,46 @@ declare namespace Vips {
              */
             gainmap_scale_factor?: number
             /**
+             * Target display peak brightness in nits.
+             */
+            peak_brightness?: number
+            /**
+             * Maximum content boost for the gainmap.
+             */
+            max_content_boost?: number
+            /**
+             * Compute optimal huffman coding tables.
+             */
+            optimize_coding?: boolean
+            /**
+             * Generate an interlaced (progressive) jpeg.
+             */
+            interlace?: boolean
+            /**
+             * Select chroma subsample operation mode.
+             */
+            subsample_mode?: ForeignSubsample | Enum
+            /**
+             * Apply trellis quantisation to each 8x8 block.
+             */
+            trellis_quant?: boolean
+            /**
+             * Apply overshooting to samples with extreme values.
+             */
+            overshoot_deringing?: boolean
+            /**
+             * Split spectrum of dct coefficients into separate scans.
+             */
+            optimize_scans?: boolean
+            /**
+             * Use predefined quantization table with given index.
+             */
+            quant_table?: number
+            /**
+             * Add restart markers every specified number of mcu.
+             */
+            restart_interval?: number
+            /**
              * Which metadata to retain.
              */
             keep?: ForeignKeep | Flag
@@ -8996,6 +9544,10 @@ declare namespace Vips {
              * Unpremultiply with this alpha.
              */
             alpha_band?: number
+            /**
+             * Output should be uchar.
+             */
+            uchar?: boolean
         }): Image;
 
         /**

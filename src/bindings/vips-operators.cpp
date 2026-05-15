@@ -661,6 +661,47 @@ emscripten::val Image::profile_load(const std::string &name)
     return result;
 }
 
+Image Image::qoiload(const std::string &filename, emscripten::val js_options)
+{
+    Image out;
+
+    Image::call("qoiload", nullptr,
+                (new Option)
+                    ->set("out", &out)
+                    ->set("filename", filename),
+                js_options);
+
+    return out;
+}
+
+Image Image::qoiload_buffer(const std::string &buffer, emscripten::val js_options)
+{
+    Image out;
+
+    VipsBlob *blob = vips_blob_copy(buffer.c_str(), buffer.size());
+    Option *options = (new Option)
+                          ->set("out", &out)
+                          ->set("buffer", blob);
+    vips_area_unref(VIPS_AREA(blob));
+
+    Image::call("qoiload_buffer", nullptr, options, js_options);
+
+    return out;
+}
+
+Image Image::qoiload_source(const Source &source, emscripten::val js_options)
+{
+    Image out;
+
+    Image::call("qoiload_source", nullptr,
+                (new Option)
+                    ->set("out", &out)
+                    ->set("source", source),
+                js_options);
+
+    return out;
+}
+
 Image Image::radload(const std::string &filename, emscripten::val js_options)
 {
     Image out;
@@ -1054,6 +1095,19 @@ Image Image::zone(int width, int height, emscripten::val js_options)
     return out;
 }
 
+Image Image::CICP2scRGB(emscripten::val js_options) const
+{
+    Image out;
+
+    this->call("CICP2scRGB",
+               (new Option)
+                   ->set("in", *this)
+                   ->set("out", &out),
+               js_options);
+
+    return out;
+}
+
 Image Image::CMC2LCh() const
 {
     Image out;
@@ -1252,6 +1306,18 @@ Image Image::Oklch2Oklab() const
     Image out;
 
     this->call("Oklch2Oklab",
+               (new Option)
+                   ->set("in", *this)
+                   ->set("out", &out));
+
+    return out;
+}
+
+Image Image::UHDR2scRGB() const
+{
+    Image out;
+
+    this->call("UHDR2scRGB",
                (new Option)
                    ->set("in", *this)
                    ->set("out", &out));
@@ -1860,7 +1926,7 @@ void Image::draw_image(emscripten::val sub, int x, int y, emscripten::val js_opt
                js_options);
 }
 
-void Image::draw_line(const std::vector<double> &ink, int x1, int y1, int x2, int y2) const
+void Image::draw_line(const std::vector<double> &ink, int x1, int y1, int x2, int y2, emscripten::val js_options) const
 {
     this->call("draw_line",
                (new Option)
@@ -1869,7 +1935,8 @@ void Image::draw_line(const std::vector<double> &ink, int x1, int y1, int x2, in
                    ->set("x1", x1)
                    ->set("y1", y1)
                    ->set("x2", x2)
-                   ->set("y2", y2));
+                   ->set("y2", y2),
+               js_options);
 }
 
 void Image::draw_mask(const std::vector<double> &ink, emscripten::val mask, int x, int y) const
@@ -2895,6 +2962,20 @@ int Image::percent(double percent) const
     return threshold;
 }
 
+double Image::percent_lum(double percent, emscripten::val js_options) const
+{
+    double threshold;
+
+    this->call("percent_lum",
+               (new Option)
+                   ->set("in", *this)
+                   ->set("threshold", &threshold)
+                   ->set("percent", percent),
+               js_options);
+
+    return threshold;
+}
+
 Image Image::phasecor(emscripten::val in2) const
 {
     Image out;
@@ -3000,7 +3081,7 @@ Image Image::profile(Image *rows) const
     return columns;
 }
 
-Image Image::project(Image *rows) const
+Image Image::project(Image *rows, emscripten::val js_options) const
 {
     Image columns;
 
@@ -3008,9 +3089,46 @@ Image Image::project(Image *rows) const
                (new Option)
                    ->set("in", *this)
                    ->set("columns", &columns)
-                   ->set("rows", rows));
+                   ->set("rows", rows),
+               js_options);
 
     return columns;
+}
+
+void Image::qoisave(const std::string &filename, emscripten::val js_options) const
+{
+    this->call("qoisave",
+               (new Option)
+                   ->set("in", *this)
+                   ->set("filename", filename),
+               js_options);
+}
+
+emscripten::val Image::qoisave_buffer(emscripten::val js_options) const
+{
+    VipsBlob *buffer;
+
+    this->call("qoisave_buffer",
+               (new Option)
+                   ->set("in", *this)
+                   ->set("buffer", &buffer),
+               js_options);
+
+    emscripten::val result = BlobVal.new_(emscripten::typed_memory_view(
+        VIPS_AREA(buffer)->length,
+        static_cast<uint8_t *>(VIPS_AREA(buffer)->data)));
+    vips_area_unref(VIPS_AREA(buffer));
+
+    return result;
+}
+
+void Image::qoisave_target(const Target &target, emscripten::val js_options) const
+{
+    this->call("qoisave_target",
+               (new Option)
+                   ->set("in", *this)
+                   ->set("target", target),
+               js_options);
 }
 
 Image Image::quadratic(emscripten::val coeff, emscripten::val js_options) const
@@ -3341,6 +3459,19 @@ Image Image::scRGB2BW(emscripten::val js_options) const
     return out;
 }
 
+Image Image::scRGB2CICP(emscripten::val js_options) const
+{
+    Image out;
+
+    this->call("scRGB2CICP",
+               (new Option)
+                   ->set("in", *this)
+                   ->set("out", &out),
+               js_options);
+
+    return out;
+}
+
 Image Image::scRGB2XYZ() const
 {
     Image out;
@@ -3651,18 +3782,6 @@ Image Image::transpose3d(emscripten::val js_options) const
                    ->set("in", *this)
                    ->set("out", &out),
                js_options);
-
-    return out;
-}
-
-Image Image::uhdr2scRGB() const
-{
-    Image out;
-
-    this->call("uhdr2scRGB",
-               (new Option)
-                   ->set("in", *this)
-                   ->set("out", &out));
 
     return out;
 }

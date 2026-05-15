@@ -114,7 +114,11 @@ EMSCRIPTEN_BINDINGS(my_module) {
         .value("hard_light", VIPS_BLEND_MODE_HARD_LIGHT)
         .value("soft_light", VIPS_BLEND_MODE_SOFT_LIGHT)
         .value("difference", VIPS_BLEND_MODE_DIFFERENCE)
-        .value("exclusion", VIPS_BLEND_MODE_EXCLUSION);
+        .value("exclusion", VIPS_BLEND_MODE_EXCLUSION)
+        .value("hue", VIPS_BLEND_MODE_HUE)
+        .value("saturation", VIPS_BLEND_MODE_SATURATION)
+        .value("colour", VIPS_BLEND_MODE_COLOUR)
+        .value("luminosity", VIPS_BLEND_MODE_LUMINOSITY);
 
     enum_<VipsCoding>("Coding")
         .value("error", VIPS_CODING_ERROR)
@@ -245,7 +249,8 @@ EMSCRIPTEN_BINDINGS(my_module) {
         .value("attention", VIPS_INTERESTING_ATTENTION)
         .value("low", VIPS_INTERESTING_LOW)
         .value("high", VIPS_INTERESTING_HIGH)
-        .value("all", VIPS_INTERESTING_ALL);
+        .value("all", VIPS_INTERESTING_ALL)
+        .value("specific", VIPS_INTERESTING_SPECIFIC);
 
     enum_<VipsAngle>("Angle")
         .value("d0", VIPS_ANGLE_D0)
@@ -368,6 +373,55 @@ EMSCRIPTEN_BINDINGS(my_module) {
         .value("lanczos3", VIPS_KERNEL_LANCZOS3)
         .value("mks2013", VIPS_KERNEL_MKS2013)
         .value("mks2021", VIPS_KERNEL_MKS2021);
+
+    enum_<VipsCICPColourPrimaries>("CICPColourPrimaries")
+        .value("bt709", VIPS_CICP_COLOUR_PRIMARIES_BT709)
+        .value("unspecified", VIPS_CICP_COLOUR_PRIMARIES_UNSPECIFIED)
+        .value("bt470m", VIPS_CICP_COLOUR_PRIMARIES_BT470M)
+        .value("bt470bg", VIPS_CICP_COLOUR_PRIMARIES_BT470BG)
+        .value("bt601", VIPS_CICP_COLOUR_PRIMARIES_BT601)
+        .value("smpte240", VIPS_CICP_COLOUR_PRIMARIES_SMPTE240)
+        .value("generic_film", VIPS_CICP_COLOUR_PRIMARIES_GENERIC_FILM)
+        .value("bt2020", VIPS_CICP_COLOUR_PRIMARIES_BT2020)
+        .value("smpte428", VIPS_CICP_COLOUR_PRIMARIES_SMPTE428)
+        .value("dci_p3", VIPS_CICP_COLOUR_PRIMARIES_SMPTE431)
+        .value("display_p3", VIPS_CICP_COLOUR_PRIMARIES_SMPTE432)
+        .value("ebu3213", VIPS_CICP_COLOUR_PRIMARIES_EBU3213);
+
+    enum_<VipsCICPTransferCharacteristics>("CICPTransferCharacteristics")
+        .value("bt709", VIPS_CICP_TRANSFER_BT709)
+        .value("unspecified", VIPS_CICP_TRANSFER_UNSPECIFIED)
+        .value("bt470m", VIPS_CICP_TRANSFER_BT470M)
+        .value("bt470bg", VIPS_CICP_TRANSFER_BT470BG)
+        .value("bt601", VIPS_CICP_TRANSFER_BT601)
+        .value("smpte240", VIPS_CICP_TRANSFER_SMPTE240)
+        .value("linear", VIPS_CICP_TRANSFER_LINEAR)
+        .value("log_100", VIPS_CICP_TRANSFER_LOG_100)
+        .value("log_100_sqrt10", VIPS_CICP_TRANSFER_LOG_100_SQRT10)
+        .value("iec61966", VIPS_CICP_TRANSFER_IEC61966)
+        .value("bt1361", VIPS_CICP_TRANSFER_BT1361)
+        .value("srgb", VIPS_CICP_TRANSFER_SRGB)
+        .value("bt2020_10bit", VIPS_CICP_TRANSFER_BT2020_10BIT)
+        .value("bt2020_12bit", VIPS_CICP_TRANSFER_BT2020_12BIT)
+        .value("pq", VIPS_CICP_TRANSFER_PQ)
+        .value("smpte428", VIPS_CICP_TRANSFER_SMPTE428)
+        .value("hlg", VIPS_CICP_TRANSFER_HLG);
+
+    enum_<VipsCICPMatrixCoefficients>("CICPMatrixCoefficients")
+        .value("rgb", VIPS_CICP_MATRIX_RGB)
+        .value("bt709", VIPS_CICP_MATRIX_BT709)
+        .value("unspecified", VIPS_CICP_MATRIX_UNSPECIFIED)
+        .value("fcc", VIPS_CICP_MATRIX_FCC)
+        .value("bt470bg", VIPS_CICP_MATRIX_BT470BG)
+        .value("bt601", VIPS_CICP_MATRIX_BT601)
+        .value("smpte240", VIPS_CICP_MATRIX_SMPTE240)
+        .value("ycgco", VIPS_CICP_MATRIX_YCGCO)
+        .value("bt2020_ncl", VIPS_CICP_MATRIX_BT2020_NCL)
+        .value("bt2020_cl", VIPS_CICP_MATRIX_BT2020_CL)
+        .value("smpte2085", VIPS_CICP_MATRIX_SMPTE2085)
+        .value("chroma_ncl", VIPS_CICP_MATRIX_CHROMA_NCL)
+        .value("chroma_cl", VIPS_CICP_MATRIX_CHROMA_CL)
+        .value("ictcp", VIPS_CICP_MATRIX_ICTCP);
 
     enum_<VipsPCS>("PCS")
         .value("lab", VIPS_PCS_LAB)
@@ -716,6 +770,13 @@ EMSCRIPTEN_BINDINGS(my_module) {
         .function("profile", optional_override([](const Image &image) {
                       Image columns, rows;
                       columns = image.profile(&rows);
+
+                      return ColumnsRowsResult{columns, rows};
+                  }))
+        .function("project", optional_override([](const Image &image,
+                                                  emscripten::val js_options) {
+                      Image columns, rows;
+                      columns = image.project(&rows, js_options);
 
                       return ColumnsRowsResult{columns, rows};
                   }))
@@ -1291,6 +1352,18 @@ EMSCRIPTEN_BINDINGS(my_module) {
                             return Image::ppmload_source(source);
                         }))
         .class_function("profileLoad", &Image::profile_load)
+        .class_function("qoiload", &Image::qoiload)
+        .class_function("qoiload", optional_override([](const std::string &filename) {
+                            return Image::qoiload(filename);
+                        }))
+        .class_function("qoiloadBuffer", &Image::qoiload_buffer)
+        .class_function("qoiloadBuffer", optional_override([](const std::string &buffer) {
+                            return Image::qoiload_buffer(buffer);
+                        }))
+        .class_function("qoiloadSource", &Image::qoiload_source)
+        .class_function("qoiloadSource", optional_override([](const Source &source) {
+                            return Image::qoiload_source(source);
+                        }))
         .class_function("radload", &Image::radload)
         .class_function("radload", optional_override([](const std::string &filename) {
                             return Image::radload(filename);
@@ -1401,6 +1474,10 @@ EMSCRIPTEN_BINDINGS(my_module) {
         .class_function("zone", optional_override([](int width, int height) {
                             return Image::zone(width, height);
                         }))
+        .function("CICP2scRGB", &Image::CICP2scRGB)
+        .function("CICP2scRGB", optional_override([](const Image &image) {
+                      return image.CICP2scRGB();
+                  }))
         .function("CMC2LCh", &Image::CMC2LCh)
         .function("CMYK2XYZ", &Image::CMYK2XYZ)
         .function("HSV2sRGB", &Image::HSV2sRGB)
@@ -1421,6 +1498,7 @@ EMSCRIPTEN_BINDINGS(my_module) {
         .function("Oklab2Oklch", &Image::Oklab2Oklch)
         .function("Oklab2XYZ", &Image::Oklab2XYZ)
         .function("Oklch2Oklab", &Image::Oklch2Oklab)
+        .function("UHDR2scRGB", &Image::UHDR2scRGB)
         .function("XYZ2CMYK", &Image::XYZ2CMYK)
         .function("XYZ2Lab", &Image::XYZ2Lab)
         .function("XYZ2Lab", optional_override([](const Image &image) {
@@ -1528,6 +1606,9 @@ EMSCRIPTEN_BINDINGS(my_module) {
                       image.draw_image(sub, x, y);
                   }))
         .function("drawLine", &Image::draw_line)
+        .function("drawLine", optional_override([](const Image &image, const std::vector<double> &ink, int x1, int y1, int x2, int y2) {
+                      image.draw_line(ink, x1, y1, x2, y2);
+                  }))
         .function("drawMask", &Image::draw_mask)
         .function("drawRect", &Image::draw_rect)
         .function("drawRect", optional_override([](const Image &image, const std::vector<double> &ink, int left, int top, int width, int height) {
@@ -1756,6 +1837,10 @@ EMSCRIPTEN_BINDINGS(my_module) {
                       return image.msb();
                   }))
         .function("percent", &Image::percent)
+        .function("percentLum", &Image::percent_lum)
+        .function("percentLum", optional_override([](const Image &image, double percent) {
+                      return image.percent_lum(percent);
+                  }))
         .function("phasecor", &Image::phasecor)
         .function("pngsave", &Image::pngsave)
         .function("pngsave", optional_override([](const Image &image, const std::string &filename) {
@@ -1782,6 +1867,18 @@ EMSCRIPTEN_BINDINGS(my_module) {
                       return image.premultiply();
                   }))
         .function("prewitt", &Image::prewitt)
+        .function("qoisave", &Image::qoisave)
+        .function("qoisave", optional_override([](const Image &image, const std::string &filename) {
+                      image.qoisave(filename);
+                  }))
+        .function("qoisaveBuffer", &Image::qoisave_buffer)
+        .function("qoisaveBuffer", optional_override([](const Image &image) {
+                      return image.qoisave_buffer();
+                  }))
+        .function("qoisaveTarget", &Image::qoisave_target)
+        .function("qoisaveTarget", optional_override([](const Image &image, const Target &target) {
+                      image.qoisave_target(target);
+                  }))
         .function("quadratic", &Image::quadratic)
         .function("quadratic", optional_override([](const Image &image, emscripten::val coeff) {
                       return image.quadratic(coeff);
@@ -1844,6 +1941,10 @@ EMSCRIPTEN_BINDINGS(my_module) {
         .function("scRGB2BW", &Image::scRGB2BW)
         .function("scRGB2BW", optional_override([](const Image &image) {
                       return image.scRGB2BW();
+                  }))
+        .function("scRGB2CICP", &Image::scRGB2CICP)
+        .function("scRGB2CICP", optional_override([](const Image &image) {
+                      return image.scRGB2CICP();
                   }))
         .function("scRGB2XYZ", &Image::scRGB2XYZ)
         .function("scRGB2sRGB", &Image::scRGB2sRGB)
@@ -1920,7 +2021,6 @@ EMSCRIPTEN_BINDINGS(my_module) {
         .function("transpose3d", optional_override([](const Image &image) {
                       return image.transpose3d();
                   }))
-        .function("uhdr2scRGB", &Image::uhdr2scRGB)
         .function("uhdrsave", &Image::uhdrsave)
         .function("uhdrsave", optional_override([](const Image &image, const std::string &filename) {
                       image.uhdrsave(filename);

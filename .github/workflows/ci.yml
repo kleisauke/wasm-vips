@@ -50,11 +50,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-26.04
-            nodejs_version: 24
+            nodejs_version: 26
           - os: macos-15
-            nodejs_version: 24
+            nodejs_version: 26
           - os: windows-2022
-            nodejs_version: 24
+            nodejs_version: 26
     steps:
       - uses: actions/checkout@v7
         with:

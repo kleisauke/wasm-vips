@@ -17,7 +17,7 @@ Uses libvips v8.19.0, compiled with Emscripten v7.0.5.
 - Enable standardized Wasm EH with exnref feature by default.
   [#125](https://github.com/kleisauke/wasm-vips/issues/125)
 - Build with `-sGROWABLE_ARRAYBUFFERS=2`.
-- Drop support for Node.js 17, now requires Node.js >= 24.15.0.
+- Drop support for Node.js 17, now requires Node.js >= 26.
 
 ## [v0.0.20] - 2026-12-03
 

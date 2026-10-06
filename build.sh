@@ -27,9 +27,9 @@ ENVIRONMENT="web,node"
 WASM_FS=false
 
 # Emit instructions for the standardized Wasm EH proposal with exnref
-# (adopted on Oct 2023), disabled by default
+# (adopted on Oct 2023), enabled by default
 # https://github.com/WebAssembly/exception-handling/issues/280
-WASM_EXNREF=false
+WASM_EXNREF=true
 
 # Link-time optimizations (LTO), disabled by default
 # https://github.com/emscripten-core/emscripten/issues/10603
@@ -61,7 +61,7 @@ while [ $# -gt 0 ]; do
   case $1 in
     --enable-lto) LTO=true ;;
     --enable-wasm-fs) WASM_FS=true ;;
-    --enable-new-wasm-eh) WASM_EXNREF=true ;;
+    --enable-legacy-wasm-eh) WASM_EXNREF=false ;;
     --disable-uhdr) UHDR=false ;;
     --disable-jxl) JXL=false ;;
     --disable-avif) AVIF=false ;;
@@ -102,8 +102,14 @@ export RUSTFLAGS="-Copt-level=z -Ctarget-feature=+atomics,+simd128 -Zdefault-vis
 # Optimize for binary size (-Os)
 COMMON_FLAGS="-Os -pthread -fwasm-exceptions"
 if [ "$WASM_EXNREF" = "true" ]; then
+  # TODO(kleisauke): Remove once https://github.com/emscripten-core/emscripten/pull/27575 lands.
   COMMON_FLAGS+=" -sWASM_LEGACY_EXCEPTIONS=0"
+  # TODO(kleisauke): Remove once Rust updates LLVM to 24, see:
+  # https://github.com/llvm/llvm-project/pull/253295
   export RUSTFLAGS+=" -Cllvm-args=-wasm-use-legacy-eh=0"
+else
+  COMMON_FLAGS+=" -sWASM_LEGACY_EXCEPTIONS"
+  export RUSTFLAGS+=" -Cllvm-args=-wasm-use-legacy-eh"
 fi
 if [ "$LTO" = "true" ]; then
   COMMON_FLAGS+=" -flto"

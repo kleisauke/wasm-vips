@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Uses libvips v8.19.0, compiled with Emscripten v7.0.5.
 
+### Fixed
+
+- Loading of some JPEG XL images with Brotli-compressed metadata.
+
 ## [v0.0.20] - 2026-12-03
 
 Uses libvips v8.19.0, compiled with Emscripten v7.0.1.

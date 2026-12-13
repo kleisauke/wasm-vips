@@ -141,7 +141,7 @@ export CARGO_PROFILE_RELEASE_TRIM_PATHS="all"
 
 # Dependency version numbers
 VERSION_ZLIB_NG=2.3.3       # https://github.com/zlib-ng/zlib-ng
-VERSION_FFI=3.8.2           # https://github.com/libffi/libffi
+VERSION_FFI=3.8.3           # https://github.com/libffi/libffi
 VERSION_GLIB=2.91.0         # https://gitlab.gnome.org/GNOME/glib
 VERSION_EXPAT=2.11.0        # https://github.com/libexpat/libexpat
 VERSION_EXIF=0.6.26         # https://github.com/libexif/libexif
@@ -156,7 +156,7 @@ VERSION_IMAGEQUANT=2.4.1    # https://github.com/lovell/libimagequant
 VERSION_CGIF=0.5.4          # https://github.com/dloebl/cgif
 VERSION_WEBP=1.6.0          # https://chromium.googlesource.com/webm/libwebp
 VERSION_TIFF=4.7.2          # https://gitlab.com/libtiff/libtiff
-VERSION_RESVG=0.50.0        # https://github.com/linebender/resvg
+VERSION_RESVG=0.51.0        # https://github.com/linebender/resvg
 VERSION_AOM=3.15.2          # https://aomedia.googlesource.com/aom
 VERSION_HEIF=1.23.7         # https://github.com/strukturag/libheif
 VERSION_VIPS=8.19.0         # https://github.com/libvips/libvips
@@ -355,7 +355,7 @@ node --version
     sed -i '/^Requires:/s/ lcms2//' $TARGET/lib/pkgconfig/libjxl_cms.pc
     # ... and the same for -lc++, see:
     # https://github.com/emscripten-core/emscripten/issues/16680#issuecomment-1558015445
-    sed -i '/^Libs/s/ -lc++//g' $TARGET/lib/pkgconfig/libjxl{,_cms}.pc
+    sed -i '/^Libs/s/ -lc++//' $TARGET/lib/pkgconfig/libjxl{,_cms}.pc
   fi
 )
 

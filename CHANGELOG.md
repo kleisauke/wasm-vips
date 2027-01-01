@@ -12,6 +12,12 @@ Uses libvips v8.19.0, compiled with Emscripten v7.0.5.
 
 - Loading of some JPEG XL images with Brotli-compressed metadata.
 
+### Changed
+
+- Enable standardized Wasm EH with exnref feature by default.
+  [#125](https://github.com/kleisauke/wasm-vips/issues/125)
+- Drop support for Node.js 17, now requires Node.js `^22.22.3 || >=24.15.0`.
+
 ## [v0.0.20] - 2026-12-03
 
 Uses libvips v8.19.0, compiled with Emscripten v7.0.1.
